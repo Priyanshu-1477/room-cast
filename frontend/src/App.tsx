@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LiveKitRoom } from '@livekit/components-react';
+import { DisconnectReason } from 'livekit-client';
 import { JoinForm } from './components/JoinForm';
 import { Meeting } from './components/Meeting';
 import {
@@ -71,7 +72,12 @@ export default function App() {
             connect
             audio
             video
-            onDisconnected={() => setConnection(null)}
+            onDisconnected={(reason) => {
+              setConnection(null);
+              if (reason !== DisconnectReason.CLIENT_INITIATED) {
+                setError('Disconnected from the meeting. Check your connection and join again.');
+              }
+            }}
             onError={(cause) => setError(`Meeting error: ${cause.message}`)}
             onMediaDeviceFailure={() => setError('Camera or microphone unavailable. Check browser permissions and device settings.')}
           >

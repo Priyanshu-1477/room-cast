@@ -43,3 +43,7 @@ Open the exact localhost URL printed by Vite (normally http://localhost:5173). V
 If the page cannot get a token, check the FastAPI terminal and visit http://localhost:8000/api/health. If the meeting cannot connect, check the LiveKit terminal and that ports 7880, 7881 and UDP 7882 are available. If there is no sound or picture, check browser site permissions, selected devices, operating-system device sharing, and the enable-audio button. Share the exact error and terminal output when asking for help.
 
 This setup uses localhost links and development credentials; another computer's localhost refers to that computer. It does not yet support testing across networks or secure remote deployment. Token expiration limits initial connection time; it does not automatically end an ongoing call.
+
+## Milestone 2: network test
+
+For a temporary HTTPS test with LiveKit Cloud and 3–5 participants, follow [MILESTONE_2_NETWORK_TEST.md](MILESTONE_2_NETWORK_TEST.md). This requires your own LiveKit project and Cloudflare Quick Tunnel. The group and reconnection tests must be performed before milestone 2 is considered verified.

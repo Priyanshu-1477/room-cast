@@ -34,6 +34,17 @@ class TokenTests(unittest.TestCase):
                     create_token(JoinRequest(room=room, name=name))
                 self.assertEqual(caught.exception.status_code, 400)
 
+    @patch.dict("os.environ", {"NETWORK_TEST": "1", "LIVEKIT_API_KEY": "devkey", "LIVEKIT_API_SECRET": "secret", "LIVEKIT_URL": "ws://localhost:7880"})
+    def test_network_mode_rejects_development_credentials(self):
+        with self.assertRaises(HTTPException) as caught:
+            create_token(JoinRequest(room="a" * 32, name="Alice"))
+        self.assertEqual(caught.exception.status_code, 503)
+
+    @patch.dict("os.environ", {"NETWORK_TEST": "1", "LIVEKIT_API_KEY": "cloud-key", "LIVEKIT_API_SECRET": "a" * 32, "LIVEKIT_URL": "wss://example.livekit.cloud"})
+    def test_network_mode_accepts_cloud_configuration(self):
+        response = create_token(JoinRequest(room="a" * 32, name="Alice"))
+        self.assertEqual(response.server_url, "wss://example.livekit.cloud")
+
 
 if __name__ == "__main__":
     unittest.main()

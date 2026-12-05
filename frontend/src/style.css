@@ -52,3 +52,4 @@ form button { margin-top: 20px; width: 100%; }
 .meeting { height: 70vh; display: flex; flex-direction: column; }
 .grid { flex: 1; min-height: 0; }
 .lk-control-bar { flex-shrink: 0; }
+.connection-status { color: #d6e3f5; margin: 8px 18px; font-size: .9rem; }

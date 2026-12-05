@@ -4,8 +4,12 @@ import os
 import re
 import secrets
 from datetime import timedelta
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from livekit import api
 from pydantic import BaseModel, Field
 
@@ -36,6 +40,16 @@ def create_token(request: JoinRequest) -> TokenResponse:
     if not ROOM_PATTERN.fullmatch(request.room) or not name:
         raise HTTPException(status_code=400, detail="Invalid room or name")
 
+    key = os.getenv("LIVEKIT_API_KEY", "devkey")
+    secret = os.getenv("LIVEKIT_API_SECRET", "secret")
+    server_url = os.getenv("LIVEKIT_URL", "ws://localhost:7880")
+    if os.getenv("NETWORK_TEST") == "1":
+        parsed_url = urlsplit(server_url)
+        if (key == "devkey" or len(secret) < 32 or secret == "secret"
+                or parsed_url.scheme != "wss" or not parsed_url.hostname
+                or parsed_url.hostname in {"localhost", "127.0.0.1", "::1"}):
+            raise HTTPException(status_code=503, detail="Network testing requires LiveKit credentials and a non-local wss URL")
+
     grants = api.VideoGrants(
         room_join=True,
         room=request.room,
@@ -44,8 +58,8 @@ def create_token(request: JoinRequest) -> TokenResponse:
     )
     token = (
         api.AccessToken(
-            os.getenv("LIVEKIT_API_KEY", "devkey"),
-            os.getenv("LIVEKIT_API_SECRET", "secret"),
+            key,
+            secret,
         )
         .with_identity(secrets.token_hex(16))
         .with_name(name)
@@ -55,5 +69,19 @@ def create_token(request: JoinRequest) -> TokenResponse:
     )
     return TokenResponse(
         token=token,
-        server_url=os.getenv("LIVEKIT_URL", "ws://localhost:7880"),
+        server_url=server_url,
     )
+
+
+# A built frontend can be served from the same origin as the API for testing.
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def frontend() -> FileResponse:
+    index = FRONTEND_DIST / "index.html"
+    if not index.is_file():
+        raise HTTPException(status_code=503, detail="Build the frontend first: npm run build --prefix frontend")
+    return FileResponse(index)
