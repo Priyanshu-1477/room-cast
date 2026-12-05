@@ -4,14 +4,47 @@ An invite-link video meeting app built with React, TypeScript, FastAPI, and Live
 
 The local call is implemented. A temporary LiveKit Cloud and HTTPS tunnel setup is available for group testing; **the 3–5 person cross-network and reconnection test has not yet been verified**. Consent-based transcripts, meeting notes, and the transcript assistant are planned for a later milestone.
 
-## How it works
+## Architecture
 
-1. The browser generates a random room ID and includes it in an invite link.
-2. A participant opens the link, enters a name, and requests to join.
-3. FastAPI validates the request and signs a short-lived LiveKit token scoped to that room.
-4. The browser uses the token to join LiveKit, which handles signaling and WebRTC audio/video. LiveKit's React components provide participant tiles and call controls.
+Room Cast has three main parts: a React frontend in each participant's browser, a FastAPI backend that issues access tokens, and a LiveKit server that connects the meeting. The backend keeps the LiveKit API secret; browsers receive only their own signed tokens.
 
-There is no separate application WebSocket. The token is valid for ten minutes for joining; its expiration does not automatically end an active call. LiveKit attempts to reconnect after a network interruption, and the UI displays the connection state.
+```mermaid
+flowchart LR
+    Host[Host browser<br/>React + TypeScript] -->|Share invite link| Guest[Guest browser<br/>React + TypeScript]
+    Host -->|Request room token| API[FastAPI<br/>Token service]
+    Guest -->|Request room token| API
+    Host <-->|Signaling + WebRTC media| LK[LiveKit server]
+    Guest <-->|Signaling + WebRTC media| LK
+```
+
+- **Frontend:** creates invite links, requests tokens, displays participant tiles, and provides meeting controls.
+- **FastAPI:** validates the name and room ID, then signs a short-lived token using the server-side LiveKit credentials. It does not carry the meeting audio or video.
+- **LiveKit:** authenticates participants, handles signaling, and distributes audio and video. It also handles reconnection attempts through its client SDK.
+- **Delivery:** in local development, Vite serves the frontend and proxies API requests to FastAPI, while Docker Compose runs LiveKit. For the temporary network test, FastAPI serves the built frontend, Cloudflare Quick Tunnel exposes it over HTTPS, and LiveKit Cloud provides the meeting server. The tunnel carries app and API traffic; browsers connect to LiveKit Cloud separately for the meeting.
+
+## Workflow and data flow
+
+```mermaid
+sequenceDiagram
+    actor Host
+    participant Browser as Participant browser
+    participant API as FastAPI
+    participant LiveKit
+    Host->>Browser: Create meeting
+    Note over Browser: Generate a random room ID
+    Browser-->>Host: Show invite link containing room ID
+    Note over Host,Browser: Host shares the link with guests
+    Host->>Browser: Enter name and join
+    Browser->>API: POST /api/token (room ID, name)
+    Note over API: Validate input and sign room-scoped token
+    API-->>Browser: Token and LiveKit server URL
+    Browser->>LiveKit: Connect using token
+    Note over Browser,LiveKit: LiveKit signaling and WebRTC audio/video
+```
+
+Each guest follows the same join sequence using the shared room ID and their own name. FastAPI generates a unique identity and a ten-minute token for each request. After connecting, participants can mute, toggle their camera, or leave. If a connection is interrupted, LiveKit attempts to reconnect; if recovery fails, the participant can join again.
+
+The token's expiration limits its validity for joining; it does not automatically end an active call. There is no separate application WebSocket. Anyone with an invite can request access in the current test setup, and names are self-declared.
 
 ## Requirements
 
