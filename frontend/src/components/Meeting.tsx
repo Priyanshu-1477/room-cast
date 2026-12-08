@@ -8,6 +8,7 @@ import {
   useConnectionState,
 } from '@livekit/components-react';
 import { ConnectionState, Track } from 'livekit-client';
+import { TranscriptionConsent } from './TranscriptionConsent';
 
 export function Meeting() {
   const state = useConnectionState();
@@ -22,6 +23,7 @@ export function Meeting() {
       <GridLayout tracks={tracks} className="grid">
         <ParticipantTile />
       </GridLayout>
+      <TranscriptionConsent />
       <RoomAudioRenderer />
       <StartAudio label="Click to enable audio" />
       <ControlBar

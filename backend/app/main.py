@@ -59,6 +59,7 @@ def create_token(request: JoinRequest) -> TokenResponse:
         room=request.room,
         can_publish=True,
         can_subscribe=True,
+        can_update_own_metadata=True,
     )
     token = (
         api.AccessToken(
@@ -67,6 +68,7 @@ def create_token(request: JoinRequest) -> TokenResponse:
         )
         .with_identity(secrets.token_hex(16))
         .with_name(name)
+        .with_attributes({"transcription_preference": "undecided"})
         .with_ttl(TOKEN_LIFETIME)
         .with_grants(grants)
         .to_jwt()

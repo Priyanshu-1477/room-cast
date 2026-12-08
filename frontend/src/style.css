@@ -53,3 +53,15 @@ form button { margin-top: 20px; width: 100%; }
 .grid { flex: 1; min-height: 0; }
 .lk-control-bar { flex-shrink: 0; }
 .connection-status { color: #d6e3f5; margin: 8px 18px; font-size: .9rem; }
+
+.transcription-consent { color: #e5e7eb; background: #1f2937; padding: 8px 18px; flex-shrink: 0; }
+.transcription-consent summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.transcription-consent-content { max-height: 28vh; overflow-y: auto; font-size: .85rem; }
+.transcription-consent-content p { line-height: 1.4; margin: 8px 0; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.consent-actions button { background: #374151; font-size: .85rem; padding: 8px 12px; }
+.consent-actions button[aria-pressed="true"] { background: #3159dc; outline: 2px solid #b3c6ff; }
+.consent-error { color: #ffb4ab; }
+.transcription-consent h3 { font-size: .9rem; margin: 12px 0 4px; }
+.consent-participants { list-style: none; padding: 0; margin: 0; }
+.consent-participants li { display: flex; gap: 12px; justify-content: space-between; padding: 3px 0; }

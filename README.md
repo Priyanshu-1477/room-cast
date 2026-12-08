@@ -2,7 +2,7 @@
 
 An invite-link video meeting app built with React, TypeScript, FastAPI, and LiveKit. Participants enter a name and join a room to share audio and video, mute their microphone, turn their camera on or off, and leave.
 
-Room Cast is under development. Consent-based transcripts, meeting notes, and a transcript assistant are planned features.
+Room Cast is under development. Participants can share and change a transcription preference during a meeting. Transcription is not active; the app will request consent again when transcription is introduced. Meeting notes and a transcript assistant are planned features.
 
 ## Architecture
 
