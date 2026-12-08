@@ -1,4 +1,10 @@
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import jwt
@@ -44,6 +50,31 @@ class TokenTests(unittest.TestCase):
     def test_network_mode_accepts_cloud_configuration(self):
         response = create_token(JoinRequest(room="a" * 32, name="Alice"))
         self.assertEqual(response.server_url, "wss://example.livekit.cloud")
+
+
+class EnvironmentFileTests(unittest.TestCase):
+    def test_project_env_is_loaded_and_existing_environment_takes_precedence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app_dir = root / "backend" / "app"
+            app_dir.mkdir(parents=True)
+            shutil.copy(Path(__file__).resolve().parents[1] / "app" / "main.py", app_dir / "main.py")
+            (app_dir / "__init__.py").touch()
+            (root / ".env").write_text("LIVEKIT_URL=wss://file.example\nLIVEKIT_API_KEY=file-key\n")
+            environment = os.environ.copy()
+            for name in ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "NETWORK_TEST"):
+                environment.pop(name, None)
+            environment["LIVEKIT_API_KEY"] = "shell-key"
+            subprocess.run(
+                [sys.executable, "-c", (
+                    "import os; import backend.app.main; "
+                    "assert os.environ['LIVEKIT_URL'] == 'wss://file.example'; "
+                    "assert os.environ['LIVEKIT_API_KEY'] == 'shell-key'"
+                )],
+                cwd=root,
+                env=environment,
+                check=True,
+            )
 
 
 if __name__ == "__main__":

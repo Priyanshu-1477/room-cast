@@ -82,11 +82,11 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite, normally <http://localhost:5173>. Create a meeting, share the invite link, and join with a name. The default LiveKit configuration uses loopback addresses and is intended for browser sessions on the same computer.
+Open the URL printed by Vite, normally <http://localhost:5173>. Create a meeting, share the invite link, and join with a name. The default LiveKit configuration uses loopback addresses and is intended for browser sessions on the same computer. If a project-root `.env` contains cloud settings, replace them with the local values from the configuration table before starting the backend.
 
 ### Remote access
 
-The built frontend can be served by FastAPI and exposed through an HTTPS reverse proxy or tunnel. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` for a reachable LiveKit server, then build the frontend **before** starting Uvicorn:
+The built frontend can be served by FastAPI and exposed through an HTTPS reverse proxy or tunnel. Copy `.env.example` to `.env` in the project root, then edit `.env` to add your LiveKit Cloud URL, API key, and API secret. Keep `NETWORK_TEST=1` for the Cloud setup. The `.env` file is ignored by Git and must remain private. Build the frontend **before** starting Uvicorn:
 
 ```sh
 npm install --prefix frontend
@@ -94,7 +94,7 @@ npm run build --prefix frontend
 python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-The frontend and API need an HTTPS address for browser camera and microphone access on remote devices. LiveKit must also be reachable by those devices. Cross-network group calling and reconnection have not yet been verified.
+The frontend and API need an HTTPS address for browser camera and microphone access on remote devices. LiveKit must also be reachable by those devices.
 
 ## Configuration
 
@@ -105,7 +105,7 @@ The frontend and API need an HTTPS address for browser camera and microphone acc
 | `LIVEKIT_API_SECRET` | Secret used to sign LiveKit tokens | `secret` |
 | `NETWORK_TEST` | Set to `1` to require non-development credentials and a non-local `wss://` URL | Unset |
 
-Set variables in the shell **before starting Uvicorn**. Environment files are not automatically loaded. Network test mode checks the configuration format, but it cannot confirm that the URL, key, and secret actually belong together.
+FastAPI loads the project-root `.env` when it starts. Existing shell environment variables take precedence over `.env`; unset any previously exported values if you want the file values to be used. Restart Uvicorn after editing `.env`. If no `.env` or shell variables are set, the local development defaults are used. When `NETWORK_TEST=1`, the backend checks the configuration format, but it cannot confirm that the URL, key, and secret belong together.
 
 ## Security and current limitations
 
