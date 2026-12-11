@@ -9,13 +9,32 @@ The meeting view adapts to the number of participants and displays the shared me
 Room Cast has three main parts: a React frontend in each participant's browser, a FastAPI backend that issues access tokens, and a LiveKit server that connects the meeting. The backend keeps the LiveKit API secret; browsers receive only their own signed tokens.
 
 ```mermaid
-flowchart LR
-    Host[Host browser<br/>React + TypeScript] -->|Share invite link| Guest[Guest browser<br/>React + TypeScript]
-    Host -->|Request room token| API[FastAPI<br/>Token service]
-    Guest -->|Request room token| API
-    Host <-->|Signaling + WebRTC media| LK[LiveKit server]
-    Guest <-->|Signaling + WebRTC media| LK
-    API -->|Request room start time| LK
+flowchart TB
+    subgraph browsers["Participant browsers"]
+        direction LR
+        Host["Host<br/>React + TypeScript"]
+        Guest["Guest<br/>React + TypeScript"]
+        Host -. "Invite link with room ID" .-> Guest
+    end
+
+    subgraph services["Meeting services"]
+        direction LR
+        API["FastAPI backend<br/>Validate room and name · Sign tokens<br/>Look up room start time"]
+        LK["LiveKit server<br/>Authenticate · Signal<br/>Route audio and video"]
+    end
+
+    Host <-->|"Token and timing requests"| API
+    Guest <-->|"Token and timing requests"| API
+    API <-->|"Room timing lookup"| LK
+    Host <-->|"Signaling + WebRTC media"| LK
+    Guest <-->|"Signaling + WebRTC media"| LK
+
+    classDef browser fill:#eaf2ff,stroke:#3b66b0,color:#12274d
+    classDef backend fill:#e9f8ee,stroke:#398452,color:#173e27
+    classDef livekit fill:#fff2e1,stroke:#b87424,color:#4c2c0d
+    class Host,Guest browser
+    class API backend
+    class LK livekit
 ```
 
 - **Frontend:** creates invite links, requests tokens, displays participant tiles, and provides meeting controls.
