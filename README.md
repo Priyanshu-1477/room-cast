@@ -2,7 +2,7 @@
 
 An invite-link video meeting app built with React, TypeScript, FastAPI, and LiveKit. Participants enter a name and join a room to share audio and video, mute their microphone, turn their camera on or off, and leave.
 
-Room Cast is under development. Participants can share and change a transcription preference during a meeting. Transcription is not active; the app will request consent again when transcription is introduced. Meeting notes and a transcript assistant are planned features.
+The meeting view adapts to the number of participants and displays the shared meeting duration.
 
 ## Architecture
 
@@ -15,10 +15,11 @@ flowchart LR
     Guest -->|Request room token| API
     Host <-->|Signaling + WebRTC media| LK[LiveKit server]
     Guest <-->|Signaling + WebRTC media| LK
+    API -->|Request room start time| LK
 ```
 
 - **Frontend:** creates invite links, requests tokens, displays participant tiles, and provides meeting controls.
-- **FastAPI:** validates the name and room ID, then signs a short-lived token using the server-side LiveKit credentials. It does not carry the meeting audio or video.
+- **FastAPI:** validates the name and room ID, signs short-lived tokens, and retrieves the room start time for the meeting timer.
 - **LiveKit:** authenticates participants, handles signaling, and distributes audio and video. It also handles reconnection attempts through its client SDK.
 - **Delivery:** in local development, Vite serves the frontend and proxies API requests to FastAPI, while Docker Compose runs LiveKit. For remote access, FastAPI can serve the built frontend through an HTTPS tunnel while browsers connect separately to LiveKit Cloud for the meeting.
 
@@ -40,6 +41,9 @@ sequenceDiagram
     API-->>Browser: Token and LiveKit server URL
     Browser->>LiveKit: Connect using token
     Note over Browser,LiveKit: LiveKit signaling and WebRTC audio/video
+    Browser->>API: Request meeting start time using room token
+    API->>LiveKit: Look up room creation time
+    API-->>Browser: Room start time and current server time
 ```
 
 Each guest follows the same join sequence using the shared room ID and their own name. FastAPI generates a unique identity and a ten-minute token for each request. After connecting, participants can mute, toggle their camera, or leave. If a connection is interrupted, LiveKit attempts to reconnect; if recovery fails, the participant can join again.
