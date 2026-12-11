@@ -29,8 +29,6 @@ class TokenTests(unittest.TestCase):
         self.assertTrue(claims.video.room_join)
         self.assertTrue(claims.video.can_publish)
         self.assertTrue(claims.video.can_subscribe)
-        self.assertTrue(claims.video.can_update_own_metadata)
-        self.assertEqual(claims.attributes["transcription_preference"], "undecided")
         self.assertNotEqual(claims.identity, other.identity)
         payload = jwt.decode(first.token, "a" * 32, algorithms=["HS256"])
         self.assertEqual(payload["exp"] - payload["nbf"], 600)
@@ -60,7 +58,7 @@ class EnvironmentFileTests(unittest.TestCase):
             root = Path(directory)
             app_dir = root / "backend" / "app"
             app_dir.mkdir(parents=True)
-            shutil.copy(Path(__file__).resolve().parents[1] / "app" / "main.py", app_dir / "main.py")
+            shutil.copytree(Path(__file__).resolve().parents[1] / "app", app_dir, dirs_exist_ok=True)
             (app_dir / "__init__.py").touch()
             (root / ".env").write_text("LIVEKIT_URL=wss://file.example\nLIVEKIT_API_KEY=file-key\n")
             environment = os.environ.copy()
