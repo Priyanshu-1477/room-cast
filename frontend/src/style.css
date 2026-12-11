@@ -6,9 +6,9 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 1100px; margin: auto; padding: 32px 24px; }
-header h1 { margin: 0; font-size: 1.6rem; }
-header p { color: #64728b; margin: 6px 0 32px; }
+.app-home { max-width: 1100px; margin: auto; padding: 32px 24px; }
+.home-header h1 { margin: 0; font-size: 1.6rem; }
+.home-header p { color: #64728b; margin: 6px 0 32px; }
 
 .card {
   max-width: 520px;
@@ -21,47 +21,46 @@ header p { color: #64728b; margin: 6px 0 32px; }
 
 .card h2 { margin-top: 0; }
 .card p { color: #61708a; line-height: 1.5; }
-label { display: block; font-weight: 600; margin: 20px 0 8px; }
-
-input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e2;
-  border-radius: 8px;
-  font: inherit;
-}
-
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 12px 18px;
-  background: #3159dc;
-  color: white;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-button:disabled { opacity: .5; cursor: default; }
-.secondary { background: #e9eefb; color: #2949ae; white-space: nowrap; }
+.card label { display: block; font-weight: 600; margin: 20px 0 8px; }
+.card input { width: 100%; padding: 12px; border: 1px solid #cbd5e2; border-radius: 8px; font: inherit; }
+.card button { border: 0; border-radius: 8px; padding: 12px 18px; background: #3159dc; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+.card button:disabled { opacity: .5; cursor: default; }
+.card .secondary { background: #e9eefb; color: #2949ae; white-space: nowrap; }
 .invite { display: flex; gap: 8px; }
-form button { margin-top: 20px; width: 100%; }
+.card form button { margin-top: 20px; width: 100%; }
 .error { color: #b42318 !important; }
-.call { background: #111827; border-radius: 16px; overflow: hidden; }
-.call-heading { display: flex; align-items: center; justify-content: space-between; color: white; padding: 14px 18px; }
-.meeting { height: 70vh; display: flex; flex-direction: column; }
-.grid { flex: 1; min-height: 0; }
-.lk-control-bar { flex-shrink: 0; }
-.connection-status { color: #d6e3f5; margin: 8px 18px; font-size: .9rem; }
 
-.transcription-consent { color: #e5e7eb; background: #1f2937; padding: 8px 18px; flex-shrink: 0; }
-.transcription-consent summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
-.transcription-consent-content { max-height: 28vh; overflow-y: auto; font-size: .85rem; }
-.transcription-consent-content p { line-height: 1.4; margin: 8px 0; }
-.consent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.consent-actions button { background: #374151; font-size: .85rem; padding: 8px 12px; }
-.consent-actions button[aria-pressed="true"] { background: #3159dc; outline: 2px solid #b3c6ff; }
-.consent-error { color: #ffb4ab; }
-.transcription-consent h3 { font-size: .9rem; margin: 12px 0 4px; }
-.consent-participants { list-style: none; padding: 0; margin: 0; }
-.consent-participants li { display: flex; gap: 12px; justify-content: space-between; padding: 3px 0; }
+.call-shell { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #0b1020; }
+.livekit-room { width: 100%; height: 100%; }
+.meeting { height: 100%; display: flex; flex-direction: column; color: #f7f9ff; --lk-bg: #0b1020; --lk-grid-gap: 10px; }
+.meeting-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 20px; background: #101729; flex-shrink: 0; }
+.meeting-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #4b6de8; color: white; font-size: .9rem; }
+.meeting-meta { display: flex; align-items: center; gap: 14px; font-size: .85rem; }
+.meeting-time { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; color: #e2e9fb; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #67d6a0; }
+.participant-count { color: #aebbd6; white-space: nowrap; }
+.invite-button { border: 1px solid #34415d; border-radius: 9px; padding: 8px 12px; background: #202b40; color: #edf2ff; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.invite-button:hover { background: #2a3852; }
+.video-stage { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.video-grid { display: grid; grid-template-columns: repeat(var(--video-columns), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; height: 100%; width: 100%; padding: 10px; }
+.video-grid .lk-participant-tile { border-radius: 14px; overflow: hidden; }
+.meeting .lk-control-bar { flex-shrink: 0; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); background: #101729; }
+.connection-message { margin: 0; padding: 8px 16px; background: #76531c; color: #fff5d6; text-align: center; font-size: .85rem; }
+.call-error { position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); max-width: min(90%, 540px); margin: 0; padding: 9px 14px; border-radius: 8px; background: #742e31; color: white; font-size: .85rem; z-index: 10; }
+
+@media (max-width: 600px) {
+  .meeting { --lk-grid-gap: 6px; }
+  .meeting-header { min-height: 54px; padding: 8px 10px; }
+  .meeting-brand { gap: 6px; font-size: .85rem; }
+  .brand-mark { width: 25px; height: 25px; border-radius: 7px; }
+  .meeting-meta { gap: 8px; font-size: .75rem; }
+  .invite-button { padding: 7px 8px; }
+  .video-grid { grid-template-columns: repeat(var(--mobile-video-columns), minmax(0, 1fr)); gap: 6px; padding: 6px; }
+  .video-grid .lk-participant-tile { border-radius: 9px; }
+  .meeting .lk-control-bar { padding-top: 8px; }
+}
+
+@media (max-width: 360px) {
+  .meeting-brand > span:last-child { display: none; }
+}

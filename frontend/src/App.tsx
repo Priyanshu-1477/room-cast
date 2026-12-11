@@ -52,53 +52,50 @@ export default function App() {
     }
   }
 
+  if (connection) {
+    return (
+      <main className="call-shell">
+        <LiveKitRoom
+          className="livekit-room"
+          serverUrl={connection.server_url}
+          token={connection.token}
+          connect
+          audio
+          video
+          onDisconnected={(reason) => {
+            setConnection(null);
+            if (reason !== DisconnectReason.CLIENT_INITIATED) {
+              setError('Disconnected from the meeting. Check your connection and join again.');
+            }
+          }}
+          onError={(cause) => setError(`Meeting error: ${cause.message}`)}
+          onMediaDeviceFailure={() => setError('Camera or microphone unavailable. Check browser permissions and device settings.')}
+        >
+          <Meeting room={room} token={connection.token} copied={copied} onCopy={() => void copyInvite()} />
+        </LiveKitRoom>
+        {error && <p className="call-error" role="alert">{error}</p>}
+      </main>
+    );
+  }
+
   return (
-    <main>
-      <header>
+    <main className="app-home">
+      <header className="home-header">
         <h1>Invite meeting</h1>
         <p>Simple video calls, together.</p>
       </header>
-      {connection ? (
-        <section className="call">
-          <div className="call-heading">
-            <span>Meeting in progress</span>
-            <button className="secondary" onClick={() => void copyInvite()}>
-              {copied ? 'Copied' : 'Copy invite link'}
-            </button>
-          </div>
-          <LiveKitRoom
-            serverUrl={connection.server_url}
-            token={connection.token}
-            connect
-            audio
-            video
-            onDisconnected={(reason) => {
-              setConnection(null);
-              if (reason !== DisconnectReason.CLIENT_INITIATED) {
-                setError('Disconnected from the meeting. Check your connection and join again.');
-              }
-            }}
-            onError={(cause) => setError(`Meeting error: ${cause.message}`)}
-            onMediaDeviceFailure={() => setError('Camera or microphone unavailable. Check browser permissions and device settings.')}
-          >
-            <Meeting />
-          </LiveKitRoom>
-          {error && <p className="error" role="alert">{error}</p>}
-        </section>
-      ) : (
-        <section className="card">
-          {room ? (
-            <JoinForm invite={invite} copied={copied} busy={busy} onCopy={() => void copyInvite()} onJoin={(name) => void joinMeeting(name)} />
-          ) : (
-            <>
-              <h2>Start a meeting</h2>
-              <p>Create a private invite link and share it with your guest.</p>
-              <button onClick={createMeeting}>Create meeting</button>
-            </>
-          )}
-          {error && <p className="error" role="alert">{error}</p>}
-        </section>
-      )}
+      <section className="card">
+        {room ? (
+          <JoinForm invite={invite} copied={copied} busy={busy} onCopy={() => void copyInvite()} onJoin={(name) => void joinMeeting(name)} />
+        ) : (
+          <>
+            <h2>Start a meeting</h2>
+            <p>Create a private invite link and share it with your guest.</p>
+            <button onClick={createMeeting}>Create meeting</button>
+          </>
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+      </section>
     </main>
   );
 }
