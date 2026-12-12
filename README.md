@@ -1,12 +1,12 @@
 # Room Cast
 
-An invite-link video meeting app built with React, TypeScript, FastAPI, and LiveKit. Participants enter a name and join a room to share audio and video, mute their microphone, turn their camera on or off, exchange chat messages, and leave.
+An invite-link group meeting application built with React, TypeScript, FastAPI, and LiveKit. It supports real-time audio, video, and in-meeting chat across networks.
 
 The meeting view adapts to the number of participants and displays the shared meeting duration.
 
 ## Architecture
 
-Room Cast has three main parts: a React frontend in each participant's browser, a FastAPI backend that issues access tokens, and a LiveKit server that connects the meeting. The backend keeps the LiveKit API secret; browsers receive only their own signed tokens.
+The following diagram shows the remote-access setup. Cloudflare Tunnel exposes the locally hosted application over HTTPS; FastAPI serves the built React frontend and issues LiveKit access tokens. Browsers connect separately to LiveKit Cloud for signaling, media, and chat. The LiveKit API secret stays on the backend.
 
 ```mermaid
 flowchart TB
@@ -17,14 +17,17 @@ flowchart TB
         Host -. "Invite link with room ID" .-> Guest
     end
 
+    Tunnel["Cloudflare Tunnel<br/>HTTPS access to local application"]
+
     subgraph services["Meeting services"]
         direction LR
         API["FastAPI backend<br/>Validate room and name · Sign tokens<br/>Look up room start time"]
         LK["LiveKit server<br/>Authenticate · Signal<br/>Route audio, video and chat"]
     end
 
-    Host <-->|"Token and timing requests"| API
-    Guest <-->|"Token and timing requests"| API
+    Host <-->|"HTTPS: app and API"| Tunnel
+    Guest <-->|"HTTPS: app and API"| Tunnel
+    Tunnel <-->|"Forward requests"| API
     API <-->|"Room timing lookup"| LK
     Host <-->|"Signaling + media + chat"| LK
     Guest <-->|"Signaling + media + chat"| LK
@@ -33,14 +36,15 @@ flowchart TB
     classDef backend fill:#e9f8ee,stroke:#398452,color:#173e27
     classDef livekit fill:#fff2e1,stroke:#b87424,color:#4c2c0d
     class Host,Guest browser
-    class API backend
+    class API,Tunnel backend
     class LK livekit
 ```
 
 - **Frontend:** creates invite links, requests tokens, displays participant tiles, and provides meeting controls.
 - **FastAPI:** validates the name and room ID, signs short-lived tokens, and retrieves the room start time for the meeting timer.
 - **LiveKit:** authenticates participants, handles signaling, and distributes audio, video and in-meeting chat. It also handles reconnection attempts through its client SDK.
-- **Delivery:** in local development, Vite serves the frontend and proxies API requests to FastAPI, while Docker Compose runs LiveKit. For remote access, FastAPI can serve the built frontend through an HTTPS tunnel while browsers connect separately to LiveKit Cloud for the meeting.
+- **Cloudflare Tunnel:** provides a public HTTPS address for the locally running FastAPI server. The tunnel carries application and API traffic; participant signaling, media, and chat connect separately to LiveKit Cloud.
+- **Local development:** Vite serves the frontend and proxies API requests to FastAPI, while Docker Compose runs a local LiveKit server.
 
 ## Workflow and data flow
 
@@ -65,7 +69,7 @@ sequenceDiagram
     API-->>Browser: Room start time and current server time
 ```
 
-Each guest follows the same join sequence using the shared room ID and their own name. FastAPI generates a unique identity and a ten-minute token for each request. After connecting, participants can mute, toggle their camera, exchange messages, or leave. Chat messages are held in each participant’s browser during the call; they are not saved or delivered to participants who join later. If a connection is interrupted, LiveKit attempts to reconnect; if recovery fails, the participant can join again.
+Each guest follows the same join sequence using the shared room ID and their own name. FastAPI generates a unique identity and a ten-minute token for each request. Participants can exchange messages during the meeting. Chat messages are held in each participant’s browser during the call; they are not saved or delivered to participants who join later. If a connection is interrupted, LiveKit attempts to reconnect; if recovery fails, the participant can join again.
 
 The token's expiration limits its validity for joining; it does not automatically end an active call. There is no separate application WebSocket. Anyone with an invite can request access, and names are self-declared.
 
@@ -107,9 +111,9 @@ npm run dev
 
 Open the URL printed by Vite, normally <http://localhost:5173>. Create a meeting, share the invite link, and join with a name. The default LiveKit configuration uses loopback addresses and is intended for browser sessions on the same computer. If a project-root `.env` contains cloud settings, replace them with the local values from the configuration table before starting the backend.
 
-### Remote access
+### Remote access with Cloudflare Tunnel
 
-The built frontend can be served by FastAPI and exposed through an HTTPS reverse proxy or tunnel. Copy `.env.example` to `.env` in the project root, then edit `.env` to add your LiveKit Cloud URL, API key, and API secret. Keep `NETWORK_TEST=1` for the Cloud setup. The `.env` file is ignored by Git and must remain private. Build the frontend **before** starting Uvicorn:
+Copy `.env.example` to `.env` in the project root, then edit `.env` to add your LiveKit Cloud URL, API key, and API secret. Keep `NETWORK_TEST=1` for the Cloud setup. The `.env` file is ignored by Git and must remain private. Build the frontend **before** starting Uvicorn:
 
 ```sh
 npm install --prefix frontend
@@ -117,7 +121,13 @@ npm run build --prefix frontend
 python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-The frontend and API need an HTTPS address for browser camera and microphone access on remote devices. LiveKit must also be reachable by those devices.
+With FastAPI running and `cloudflared` installed, start a Cloudflare Quick Tunnel in another terminal:
+
+```sh
+cloudflared tunnel --url http://localhost:8000
+```
+
+Open the HTTPS `trycloudflare.com` address printed by `cloudflared` and share the generated meeting invite. The tunnel forwards application and API requests to FastAPI; browsers connect directly to the configured LiveKit Cloud endpoint for the meeting. Quick Tunnel addresses are temporary and intended for development; they change when the tunnel restarts. See the [Cloudflare Quick Tunnels documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
 
 ## Configuration
 
